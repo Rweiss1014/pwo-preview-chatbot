@@ -49,8 +49,13 @@ export async function POST(request) {
     return NextResponse.json({ answer, citations });
   } catch (error) {
     console.error("Chat error:", error);
+    const hasKey = !!process.env.OPENAI_API_KEY;
+    const keyPreview = hasKey ? process.env.OPENAI_API_KEY.slice(0, 8) + "..." : "NOT SET";
     return NextResponse.json(
-      { answer: "Sorry, something went wrong. Please try again.", citations: [] },
+      {
+        answer: `Error: ${error.message || "Unknown error"}. API key present: ${hasKey} (${keyPreview})`,
+        citations: [],
+      },
       { status: 500 }
     );
   }
