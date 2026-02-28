@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { buildSystemPrompt } from "@/lib/knowledge-base";
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+let client;
+function getClient() {
+  if (!client) client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  return client;
+}
 const SYSTEM_PROMPT = buildSystemPrompt();
 
 function parseCitations(text) {
@@ -32,7 +36,7 @@ export async function POST(request) {
     }
     messages.push({ role: "user", content: message });
 
-    const response = await client.chat.completions.create({
+    const response = await getClient().chat.completions.create({
       model: "gpt-4o",
       messages,
       max_tokens: 1024,
